@@ -1,12 +1,12 @@
 # Eksporterede adgangskoder må aldrig ende i repositoryet
 *.csv
 # Kun de otte opdigtede eksempelfiler er tilladt
-!eksempler/eksempel-browser.csv
-!eksempler/eksempel-apple.csv
 __pycache__/
-!eksempler/eksempel-browser-rettet.csv
-!eksempler/eksempel-apple-rettet.csv
-!eksempler/eksempel-1password.csv
-!eksempler/eksempel-1password-rettet.csv
-!eksempler/eksempel-proton-pass.csv
-!eksempler/eksempel-proton-pass-rettet.csv
+!eksempler/1-skal-rettes/browser.csv
+!eksempler/2-klar-til-import/browser-rettet.csv
+!eksempler/1-skal-rettes/apple.csv
+!eksempler/2-klar-til-import/apple-rettet.csv
+!eksempler/1-skal-rettes/1password.csv
+!eksempler/2-klar-til-import/1password-rettet.csv
+!eksempler/1-skal-rettes/proton-pass.csv
+!eksempler/2-klar-til-import/proton-pass-rettet.csv

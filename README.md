@@ -34,14 +34,26 @@ Menunavne kan afvige lidt mellem versioner.
 
 ## Prøv det med eksempelfiler
 
-Mappen `eksempler` har otte filer med opdigtede logins, så du kan se værktøjet i brug uden dine egne koder. Åbn `Flyt-Adgangskoder-til-Password-Manager.html`, og vælg filerne parvis:
+Mappen `eksempler` har opdigtede logins, så du kan se værktøjet i brug uden dine egne koder:
 
-| Fil fra Edge eller Chrome | Fil fra din password manager | Resultat |
-|---|---|---|
-| `eksempel-browser.csv` | `eksempel-apple.csv`, `eksempel-1password.csv` eller `eksempel-proton-pass.csv` | Gult: Vent med at importere. 4 logins skal rettes |
-| `eksempel-browser-rettet.csv` | `eksempel-apple-rettet.csv`, `eksempel-1password-rettet.csv` eller `eksempel-proton-pass-rettet.csv` | Grønt: Klar til import. 4 nye logins |
+```
+eksempler/
+├── 1-skal-rettes/          Gult: Vent med at importere (4 logins skal rettes)
+│   ├── browser.csv         Fil fra Edge eller Chrome
+│   ├── apple.csv
+│   ├── 1password.csv
+│   └── proton-pass.csv
+└── 2-klar-til-import/      Grønt: Klar til import (4 nye logins)
+    ├── browser-rettet.csv  Fil fra Edge eller Chrome
+    ├── apple-rettet.csv
+    ├── 1password-rettet.csv
+    └── proton-pass-rettet.csv
+```
 
-For at se hele forløbet: Begynd med det første par, vælg Rettet ved alle fire logins, klik på Vælg nye filer, og vælg det andet par.
+1. Åbn `Flyt-Adgangskoder-til-Password-Manager.html`, og vælg din password manager.
+2. Vælg `browser.csv` og filen til din password manager i mappen `1-skal-rettes`. Feltet bliver gult.
+3. Vælg Rettet ved alle fire logins. Feltet bliver blåt.
+4. Klik på Vælg nye filer, og vælg de tilsvarende to filer i mappen `2-klar-til-import`. Feltet bliver grønt.
 
 Importér ikke eksempelfilerne i din password manager. Så får du de opdigtede logins ind mellem dine rigtige.
 

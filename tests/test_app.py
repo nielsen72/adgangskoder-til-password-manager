@@ -85,8 +85,8 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
             s.locator("#ret li").nth(i).get_by_text(tekst, exact=True).click()
 
     eks = APP.parent / "eksempler"  # tallene står i README.md
-    gamle = eks / "eksempel-browser.csv", eks / "eksempel-apple.csv"
-    nye = eks / "eksempel-browser-rettet.csv", eks / "eksempel-apple-rettet.csv"
+    gamle = eks / "1-skal-rettes/browser.csv", eks / "1-skal-rettes/apple.csv"
+    nye = eks / "2-klar-til-import/browser-rettet.csv", eks / "2-klar-til-import/apple-rettet.csv"
 
     # Første par er gult. Når alt er meldt rettet, bliver det blåt, ikke grønt
     vaelg(*gamle)
@@ -107,7 +107,7 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
     s.click("#omigen")
     vaelg(*nye)
     assert tilstand() == "klar" and s.inner_text("#status") == "Klar til import"
-    assert "eksempel-browser-rettet.csv" in s.inner_text("#detalje") and "4 nye" in s.inner_text("#detalje")
+    assert "browser-rettet.csv" in s.inner_text("#detalje") and "4 nye" in s.inner_text("#detalje")
     assert s.locator("#ret").is_hidden()
 
     # Spring over giver grønt med det samme og huskes ved nye filer, men ikke efter Ryd
@@ -127,12 +127,12 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
         assert s.locator("#res").is_hidden() and s.inner_text("[data-k=maal] b") == f"Fil fra {pm}"
         felt.nth(1).set_input_files(gamle[1])
         s.locator("#fejl", has_text="fra Apple").wait_for()
-        vaelg(gamle[0], eks / f"eksempel-{navn}.csv")
+        vaelg(gamle[0], eks / f"1-skal-rettes/{navn}.csv")
         assert f"Edge og {pm} har forskellige koder" in s.inner_text("#ret")
         assert tilstand() == "vent" and s.locator("#hent").is_hidden()
         tryk("Rettet")
         s.click("#omigen")
-        vaelg(nye[0], eks / f"eksempel-{navn}-rettet.csv")
+        vaelg(nye[0], eks / f"2-klar-til-import/{navn}-rettet.csv")
         assert tilstand() == "klar" and "4 nye" in s.inner_text("#detalje")
         assert "5 logins" in s.inner_text("[data-k=maal] span")
         assert s.locator("details[data-k=ens] li").count() == 4
@@ -147,7 +147,7 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
         assert raekker == [x for x in kilde if x["name"] in navne]
         # Oversprungne logins kommer ikke med
         s.click("#ryd")
-        vaelg(gamle[0], eks / f"eksempel-{navn}.csv")
+        vaelg(gamle[0], eks / f"1-skal-rettes/{navn}.csv")
         tryk("Spring over")
         with s.expect_download() as d:
             s.click("#hent")
