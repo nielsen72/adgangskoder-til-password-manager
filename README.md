@@ -11,7 +11,7 @@ Værktøjet er én HTML-fil. Det kræver ingen installation.
    - **Chrome:** ⋮ → Adgangskoder og autofyld → Google Adgangskodeadministrator → Indstillinger → Eksportér adgangskoder → Download fil.
 2. **Eksportér fra Apple:** Åbn iCloud-adgangskoder på pc'en, og vælg Eksporter adgangskoder.
 3. **Sammenlign:** Åbn `Flyt-Adgangskoder-til-Apple.html`, vælg Edge eller Chrome, og vælg de to filer.
-4. **Ret forskellene:** Gå fanerne igennem, og ret de koder i Apples app, der er forældede.
+4. **Ret forskellene:** Gå listen "Det skal du rette" igennem. Har du ændret noget i browseren, så eksportér en ny fil derfra.
 5. **Importér:** I iCloud-adgangskoder vælger du Tilføj adgangskode → Importer adgangskoder → browserens CSV-fil.
 6. **Slet begge CSV-filer** med Shift+Delete.
 
@@ -27,19 +27,30 @@ Mappen `eksempler` har to filer med opdigtede logins, så du kan se værktøjet 
 2. Vælg `eksempler/eksempel-browser.csv` som filen fra Edge eller Chrome.
 3. Vælg `eksempler/eksempel-apple.csv` som filen fra Apple.
 
-Du skulle få: Forskellig kode (2), Flere koder (1), Mangler oplysninger (1), Kun i browseren (3) og Ens (2).
+Du skulle få 4 logins under "Det skal du rette" (2 med forskellige koder, 1 gemt flere gange og 1 ufuldstændigt) og 4 under "Det klarer sig selv" (2 nye og 2, der allerede er hos Apple).
 
 Importér ikke eksempelfilerne i Apples app. Så får du de opdigtede logins ind mellem dine rigtige.
 
-## Fanerne
+## Resultatet
 
-| Fane | Betydning |
+Hvert login står kun ét sted.
+
+**Det skal du rette**
+
+| Gruppe | Hvad du gør |
 |---|---|
-| Forskellig kode | Browseren har en kode, som Apple ikke har til samme login |
-| Flere koder | Browseren har flere forskellige koder til samme login |
-| Mangler oplysninger | Kode eller webadresse mangler i browseren |
-| Kun i browseren | Loginet findes ikke hos Apple og skulle komme med ved importen |
-| Ens | Samme kode begge steder |
+| Browseren og Apple har forskellige koder | Find den, der virker. Er det browserens, så ret den i Apples app |
+| Gemt flere gange i browseren med forskellige koder | Behold den, der virker, slet de andre i browseren, og tjek Apples kode |
+| Ufuldstændige i browseren | Udfyld kode eller webadresse, eller spring loginet over |
+
+Hakket "Ordnet" er kun en huskeliste. Det ændrer ikke dine koder, og det gemmes ikke, når siden lukkes.
+
+**Det klarer sig selv**
+
+| Gruppe | Betydning |
+|---|---|
+| Nye til Apple | Skulle komme med, når du importerer |
+| Allerede hos Apple | Samme kode begge steder |
 
 ## Sikkerhed
 

@@ -24,7 +24,7 @@ FORVENTET = {
     "forskellig": ["case.dk", "forskel.dk"],
     "flere": ["dobbelt.dk"],
     "mangler": ["tom.dk"],
-    "nye": ["com.app.test", "dobbelt.dk", "ny.dk"],
+    "nye": ["com.app.test", "ny.dk"],
     "ens": ["ens.dk"],
 }
 
@@ -50,9 +50,21 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
         felt.nth(1).set_input_files(apple)
         s.wait_for_selector("#res:not([hidden])")
         for k, sider in FORVENTET.items():
-            s.click(f"#faner [data-k={k}]")
-            assert s.locator("#liste b").all_inner_texts() == sider, k
-        assert f"Kun i {navn} (3)" in s.inner_text("#faner")
+            assert s.locator(f"details[data-k={k}] li b").all_text_contents() == sider, k
+            blok = "#selv" if k in ("nye", "ens") else "#ret"
+            d = s.locator(f"{blok} details[data-k={k}]")
+            assert (d.get_attribute("open") is not None) == (blok == "#ret"), k
+        assert f"Ufuldstændige i {navn}" in s.inner_text("#ret")
+        assert s.locator("#selv input").count() == 0
+        assert s.inner_text("#status") == "0 af 4 ordnet"
+        s.locator("#ret li input").first.check()
+        assert s.inner_text("#status") == "1 af 4 ordnet"
+        s.fill("#soeg", "ny.dk")  # søgning åbner grupper med træffere
+        assert s.locator("details[data-k=nye] li").is_visible() and s.locator("#ret").is_hidden()
+        s.fill("#soeg", "")
+        assert s.locator("details[data-k=nye] li").first.is_hidden()
+        assert s.locator("#ret li input").first.is_checked()
+        s.click("details[data-k=nye] summary")
         assert "{b}" not in s.inner_text("main")
         for kode in ("Hemmelig1", "NyKode9", "abcDEF", "GammelKode"):
             assert kode not in s.inner_text("main")
@@ -63,8 +75,8 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
     felt.nth(0).set_input_files(eks / "eksempel-browser.csv")
     felt.nth(1).set_input_files(eks / "eksempel-apple.csv")
     s.wait_for_selector("#res:not([hidden])")
-    for k, n in {"forskellig": 2, "flere": 1, "mangler": 1, "nye": 3, "ens": 2}.items():
-        assert f"({n})" in s.inner_text(f"#faner [data-k={k}]"), k
+    for k, n in {"forskellig": 2, "flere": 1, "mangler": 1, "nye": 2, "ens": 2}.items():
+        assert f"({n})" in s.inner_text(f"details[data-k={k}] summary"), k
 
     assert s.evaluate("fetch('https://example.com').then(()=>false,()=>true)")
     assert not fejl, fejl

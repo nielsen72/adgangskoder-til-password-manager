@@ -27,19 +27,23 @@ p{margin:0 0 12px;max-width:65ch}.mute{color:var(--mute)}
 #fejl{color:var(--err);font-weight:600}#fejl:empty{display:none}
 button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#faner{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 16px}
-#faner button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+h3{font-size:18px;line-height:1.3;margin:28px 0 4px;font-weight:650}
+#status{font-weight:600;margin:20px 0 12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:12px}
+summary{padding:13px 16px;cursor:pointer;font-weight:600}
+summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+summary span{font-weight:400;color:var(--mute);margin-left:6px}
+details p{margin:0;padding:0 16px 14px}
 #soeg{font:inherit;width:100%;padding:10px 12px;margin:4px 0 12px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
-ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:10px}
-li+li{border-top:1px solid var(--line)}
-li label,li div{display:flex;gap:12px;align-items:center;padding:11px 16px}
-li label{cursor:pointer}
-li input{width:18px;height:18px;accent-color:var(--acc);flex:none}
+ul{list-style:none;margin:0;padding:0}
+ul li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding:11px 16px;border-top:1px solid var(--line)}
+li label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0}
+li input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
 .t{min-width:0;overflow-wrap:anywhere}.t b{display:block;font-weight:600}.t span{color:var(--mute)}
-li.klar .t{text-decoration:line-through;opacity:.6}
+li.klar .t{opacity:.6;text-decoration:line-through}
 .tom{padding:20px 16px;color:var(--mute)}
 h2{font-size:21px;line-height:1.3;margin:32px 0 10px;font-weight:650}
-ol{margin:0 0 12px;padding-left:24px;max-width:65ch}ol li{border:0!important;margin-bottom:6px}
+ol{margin:0 0 12px;padding-left:24px;max-width:65ch}ol li{margin-bottom:6px}
 .slut{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
 .slut strong{color:var(--warn)}
 [hidden]{display:none!important}
@@ -68,10 +72,15 @@ ol{margin:0 0 12px;padding-left:24px;max-width:65ch}ol li{border:0!important;mar
 </div>
 <p id="fejl" role="alert"></p>
 <section id="res" hidden>
-<div id="faner"></div>
-<p id="hjaelp"></p>
+<p id="status" role="status"></p>
 <input id="soeg" type="search" placeholder="Søg efter side eller brugernavn" aria-label="Søg efter side eller brugernavn">
-<ul id="liste"></ul>
+<div id="ret"><h3>Det skal du rette</h3>
+<p class="mute">Sæt hak ved Ordnet, når du er færdig med et login. Det er kun en huskeliste og ændrer ikke noget i Edge, Chrome eller hos Apple.</p>
+<div class="grupper"></div></div>
+<div id="selv"><h3>Det klarer sig selv</h3>
+<p class="mute">Her skal du ikke gøre noget.</p>
+<div class="grupper"></div></div>
+<p id="intet" class="tom">Ingen logins passer til søgningen.</p>
 <div class="slut">
 <h2 style="margin-top:0">3. Importér og slet filerne</h2>
 <ol>
@@ -91,14 +100,15 @@ const EKSPORT={
  Chrome:'I Chrome: Klik på ⋮, Adgangskoder og autofyld, Google Adgangskodeadministrator, Indstillinger. Vælg Download fil ud for Eksportér adgangskoder.'};
 let browser='Edge';
 // {b} erstattes med den valgte browser
+// nøgle, navn, forklaring, kræver handling
 const GRUPPER=[
- ['forskellig','Forskellig kode','Find ud af, hvilken kode der virker. Er det den fra {b}, så ret den i Apples app. Sæt hak, når du er færdig med et login.',true],
- ['flere','Flere koder i {b}','{b} har flere forskellige koder til samme login. Behold den, der virker.',true],
- ['mangler','Mangler oplysninger','Kode eller webadresse mangler i {b}. Ret dem i {b}, eller spring dem over.',true],
- ['nye','Kun i {b}','Disse skulle komme med, når du importerer. Et login kan stadig findes hos Apple under en lidt anden adresse.',false],
- ['ens','Ens','Samme kode begge steder. Her skal du ikke gøre noget.',false]];
+ ['forskellig','{b} og Apple har forskellige koder','Find ud af, hvilken kode der virker. Er det den fra {b}, så ret den i Apples app. Ellers bliver den gamle kode stående hos Apple.',true],
+ ['flere','Gemt flere gange i {b} med forskellige koder','Find den kode, der virker, og slet de andre i {b}. Tjek også, at Apple ikke har en gammel kode. Eksportér derefter en ny fil fra {b}.',true],
+ ['mangler','Ufuldstændige i {b}','Koden eller webadressen mangler. Udfyld den i {b}, og eksportér en ny fil, eller spring loginet over.',true],
+ ['nye','Nye til Apple','Apple har dem ikke endnu. De skulle komme med, når du importerer. Et login kan stadig findes hos Apple under en lidt anden adresse.',false],
+ ['ens','Allerede hos Apple','Samme kode begge steder.',false]];
 const navn=t=>t.replaceAll('{b}',browser);
-let data={},res=null,valgt='forskellig',klar=new Set();
+let data={},res=null,klar=new Set(),aabne=new Set();
 
 function parseCsv(t){
   t=t.replace(/^\uFEFF/,'');
@@ -131,11 +141,13 @@ function laes(t,k){
 function sammenlign(fra,apple){
   const o={forskellig:[],flere:[],mangler:[],nye:[],ens:[]};
   const saml=l=>{const m=new Map();for(const x of l){if(!m.has(x.id))m.set(x.id,{x,koder:new Set()});m.get(x.id).koder.add(x.kode)}return m};
-  o.mangler=fra.filter(x=>!x.kode||!x.side);
+  const mangler=new Map();for(const x of fra)if(!x.kode||!x.side)mangler.set(x.id,x);
+  o.mangler=[...mangler.values()];
   const a=saml(apple);
   for(const[id,g]of saml(fra.filter(x=>x.kode&&x.side))){
+    // Hvert login havner kun i én gruppe
     if(g.koder.size>1)o.flere.push(g.x);
-    if(!a.has(id))o.nye.push(g.x);
+    else if(!a.has(id))o.nye.push(g.x);
     else if([...g.koder].every(k=>a.get(id).koder.has(k)))o.ens.push(g.x);
     else o.forskellig.push(g.x);
   }
@@ -143,22 +155,39 @@ function sammenlign(fra,apple){
   return o;
 }
 function el(n,t){const e=document.createElement(n);if(t!==undefined)e.textContent=t;return e}
+function visStatus(){
+  const ids=GRUPPER.filter(g=>g[3]).flatMap(g=>res[g[0]].map(x=>g[0]+x.id));
+  const n=ids.filter(i=>klar.has(i)).length;
+  $('#status').textContent=!ids.length?'Du skal ikke rette noget. Gå videre til trin 3.'
+    :n===ids.length?'Alt er ordnet. Gå videre til trin 3.':`${n} af ${ids.length} ordnet`;
+}
+function raekke(x,k,handling){
+  const li=el('li'),t=el('div');t.className='t';
+  t.append(el('b',x.side||'Ingen webadresse'),el('span',x.bruger||'Intet brugernavn'));li.append(t);
+  if(handling){const l=el('label'),c=el('input'),id=k+x.id;c.type='checkbox';c.checked=klar.has(id);li.classList.toggle('klar',c.checked);
+    c.setAttribute('aria-label',`Ordnet: ${x.side} ${x.bruger}`);
+    c.onchange=()=>{c.checked?klar.add(id):klar.delete(id);li.classList.toggle('klar',c.checked);visStatus()};
+    l.append(c,'Ordnet');li.append(l)}
+  return li;
+}
 function tegn(){
   $('#res').hidden=!res;
-  if(!res){$('#liste').replaceChildren();$('#faner').replaceChildren();return}
-  $('#faner').replaceChildren(...GRUPPER.map(([k,n])=>{const b=el('button',`${navn(n)} (${res[k].length})`);b.dataset.k=k;b.setAttribute('aria-pressed',k===valgt);
-    b.onclick=()=>{valgt=k;tegn();$(`#faner [data-k=${k}]`).focus()};return b}));
-  const g=GRUPPER.find(x=>x[0]===valgt);
-  $('#hjaelp').textContent=navn(g[2]);
+  document.querySelectorAll('.grupper').forEach(x=>x.replaceChildren());
+  if(!res)return;
   const s=$('#soeg').value.trim().toLowerCase();
-  const l=res[valgt].filter(x=>(x.side+' '+x.bruger).toLowerCase().includes(s));
-  $('#liste').replaceChildren(...l.map((x,i)=>{
-    const li=el('li'),w=el(g[3]?'label':'div'),t=el('div');t.className='t';t.style.cssText='display:block;padding:0';
-    t.append(el('b',x.side||'Ingen webadresse'),el('span',x.bruger||'Intet brugernavn'));
-    if(g[3]){const c=el('input'),id=valgt+x.id;c.type='checkbox';c.checked=klar.has(id);li.classList.toggle('klar',c.checked);
-      c.onchange=()=>{c.checked?klar.add(id):klar.delete(id);li.classList.toggle('klar',c.checked)};w.append(c)}
-    w.append(t);li.append(w);return li}));
-  if(!l.length){const li=el('li',s?'Ingen logins passer til søgningen.':'Ingen logins her.');li.className='tom';$('#liste').append(li)}
+  for(const[k,n,hj,handling]of GRUPPER){
+    const l=res[k].filter(x=>(x.side+' '+x.bruger).toLowerCase().includes(s));
+    if(!l.length)continue;
+    const d=el('details'),h=el('summary',navn(n)),u=el('ul');d.dataset.k=k;d.open=!!s||aabne.has(k);
+    h.append(el('span',`(${l.length})`));
+    h.onclick=()=>{if(!s)d.open?aabne.delete(k):aabne.add(k)};
+    u.append(...l.map(x=>raekke(x,k,handling)));
+    d.append(h,el('p',navn(hj)),u);
+    $(handling?'#ret .grupper':'#selv .grupper').append(d);
+  }
+  for(const i of['#ret','#selv'])$(i).hidden=!$(i+' .grupper').children.length;
+  $('#intet').hidden=!($('#ret').hidden&&$('#selv').hidden);
+  visStatus();
 }
 async function tag(felt,fil){
   if(!fil)return;
@@ -171,7 +200,7 @@ async function tag(felt,fil){
     felt.classList.add('ok');
     felt.querySelector('span').textContent=`${fil.name}: ${data[k].length} logins`;
   }catch(e){$('#fejl').textContent=`${fil.name}: ${e.message}`}
-  if(data.browser&&data.apple){res=sammenlign(data.browser,data.apple);valgt=(GRUPPER.find(g=>res[g[0]].length)||GRUPPER[0])[0]}
+  if(data.browser&&data.apple){res=sammenlign(data.browser,data.apple);aabne=new Set(GRUPPER.filter(g=>g[3]).map(g=>g[0]))}
   tegn();
 }
 function nulstil(d){delete data[d.dataset.k];res=null;klar.clear();$('#fejl').textContent='';d.classList.remove('ok');d.querySelector('span').textContent=TOMTEKST}
