@@ -67,6 +67,7 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
         assert s.locator("#ret li button").first.get_attribute("aria-pressed") == "true"
         s.click("details[data-k=nye] summary")
         assert "{b}" not in s.inner_text("main")
+        assert f"Slå {navn}s egen" in s.inner_text("#slaafra") and navn in s.inner_text("#udvidelse")
         for kode in ("Hemmelig1", "NyKode9", "abcDEF", "GammelKode"):
             assert kode not in s.inner_text("main")
 

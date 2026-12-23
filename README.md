@@ -27,10 +27,23 @@ Værktøjet er én HTML-fil. Det kræver ingen installation.
    - **1Password:** Klik på Gem importfil til 1Password. Log ind på 1Password.com, vælg import, og upload `Til-1Password.csv` som en fil fra din browser. Brug ikke browserens egen fil, for så får du dubletter.
    - **Proton Pass:** Klik på Gem importfil til Proton Pass. Åbn Indstillinger → Importér i Proton Pass, vælg din browser som udbyder, og upload `Til-Proton-Pass.csv`.
 7. **Slet alle CSV-filerne** med Shift+Delete.
+8. **Skift over:** Se næste afsnit.
 
 Bruger du både Edge og Chrome, så tag dem én ad gangen. Eksportér fra din password manager igen, før du sammenligner den anden browser.
 
 Menunavne kan afvige lidt mellem versioner.
+
+## Slå browserens egen password manager fra
+
+Ellers bliver browseren ved med at gemme nye koder, og så bliver de forskellige igen.
+
+1. Installér din password managers udvidelse i browseren, og log ind på et par sider for at se, at koderne virker. Udvidelsen iCloud-adgangskoder slår normalt selv browserens lagring fra.
+2. Slå browserens egen fra:
+   - **Edge:** ⋯ → Indstillinger → Adgangskoder og autofyld → Microsoft Password Manager → indstillinger. Slå både tilbuddet om at gemme adgangskoder og autofyld af adgangskoder fra.
+   - **Chrome:** ⋮ → Adgangskoder og autofyld → Google Adgangskodeadministrator → Indstillinger. Slå både tilbuddet om at gemme adgangskoder og automatisk login fra.
+3. Vent gerne et par uger, før du sletter de gamle koder i browseren.
+
+De gamle koder bliver ikke slettet, når du slår funktionen fra. Vær forsigtig, når du sletter dem: De forsvinder også på dine andre enheder, hvis browseren synkroniserer. I Chrome kan "slet alle data" også slette adgangsnøgler (passkeys), og de er ikke flyttet med. Opret dem først på ny i din password manager.
 
 ## Prøv det med eksempelfiler
 
