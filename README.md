@@ -11,9 +11,10 @@ Værktøjet er én HTML-fil. Det kræver ingen installation.
    - **Chrome:** ⋮ → Adgangskoder og autofyld → Google Adgangskodeadministrator → Indstillinger → Eksportér adgangskoder → Download fil.
 2. **Eksportér fra Apple:** Åbn iCloud-adgangskoder på pc'en, og vælg Eksporter adgangskoder.
 3. **Sammenlign:** Åbn `Flyt-Adgangskoder-til-Apple.html`, vælg Edge eller Chrome, og vælg de to filer.
-4. **Ret forskellene:** Gå listen "Det skal du rette" igennem. Har du ændret noget i browseren, så eksportér en ny fil derfra.
-5. **Importér:** I iCloud-adgangskoder vælger du Tilføj adgangskode → Importer adgangskoder → browserens CSV-fil.
-6. **Slet begge CSV-filer** med Shift+Delete.
+4. **Ret forskellene:** Gå listen "Det skal du rette før import" igennem.
+5. **Sammenlign igen:** Slet de gamle CSV-filer, eksportér nye fra både browseren og Apple, og gentag trin 3. Fortsæt, til listen er tom, eller til der kun er logins tilbage, som du bevidst lader være.
+6. **Importér:** I iCloud-adgangskoder vælger du Tilføj adgangskode → Importer adgangskoder → browserens nyeste CSV-fil.
+7. **Slet begge CSV-filer** med Shift+Delete.
 
 Bruger du både Edge og Chrome, så tag dem én ad gangen. Eksportér fra Apple igen, før du sammenligner den anden browser.
 
@@ -27,7 +28,7 @@ Mappen `eksempler` har to filer med opdigtede logins, så du kan se værktøjet 
 2. Vælg `eksempler/eksempel-browser.csv` som filen fra Edge eller Chrome.
 3. Vælg `eksempler/eksempel-apple.csv` som filen fra Apple.
 
-Du skulle få 4 logins under "Det skal du rette" (2 med forskellige koder, 1 gemt flere gange og 1 ufuldstændigt) og 4 under "Det klarer sig selv" (2 nye og 2, der allerede er hos Apple).
+Du skulle få 4 logins under "Det skal du rette før import" (2 med forskellige koder, 1 gemt flere gange og 1 ufuldstændigt) og 4 under "Det klarer sig selv" (2 nye og 2, der allerede er hos Apple).
 
 Importér ikke eksempelfilerne i Apples app. Så får du de opdigtede logins ind mellem dine rigtige.
 
@@ -35,7 +36,7 @@ Importér ikke eksempelfilerne i Apples app. Så får du de opdigtede logins ind
 
 Hvert login står kun ét sted.
 
-**Det skal du rette**
+**Det skal du rette før import**
 
 | Gruppe | Hvad du gør |
 |---|---|

@@ -65,7 +65,7 @@ ol{margin:0 0 12px;padding-left:24px;max-width:65ch}ol li{margin-bottom:6px}
 <li>Åbn iCloud-adgangskoder på pc'en, og vælg Eksporter adgangskoder.</li>
 <li>Gem begge filer lokalt, ikke i OneDrive eller en anden synkroniseret mappe.</li>
 </ol>
-<h2>2. Sammenlign</h2>
+<h2>2. Sammenlign og ret</h2>
 <div class="files">
 <label class="drop" data-k="browser"><input type="file" accept=".csv"><b>Fil fra Edge</b><span>Klik for at vælge, eller træk filen hertil</span></label>
 <label class="drop" data-k="apple"><input type="file" accept=".csv"><b>Fil fra Apple</b><span>Klik for at vælge, eller træk filen hertil</span></label>
@@ -74,9 +74,17 @@ ol{margin:0 0 12px;padding-left:24px;max-width:65ch}ol li{margin-bottom:6px}
 <section id="res" hidden>
 <p id="status" role="status"></p>
 <input id="soeg" type="search" placeholder="Søg efter side eller brugernavn" aria-label="Søg efter side eller brugernavn">
-<div id="ret"><h3>Det skal du rette</h3>
+<div id="ret"><h3>Det skal du rette før import</h3>
 <p class="mute">Sæt hak ved Ordnet, når du er færdig med et login. Det er kun en huskeliste og ændrer ikke noget i Edge, Chrome eller hos Apple.</p>
-<div class="grupper"></div></div>
+<div class="grupper"></div>
+<div id="igen"><h3>Når du har rettet: Sammenlign igen</h3>
+<ol>
+<li>Slet de gamle CSV-filer med Shift+Delete.</li>
+<li>Eksportér nye filer fra både <span class="fra"></span> og Apple, som i trin 1.</li>
+<li>Klik på knappen, og vælg de nye filer. Det, du har rettet, er nu væk fra listen.</li>
+</ol>
+<p>Du kan importere, når listen er tom, eller når der kun er logins tilbage, som du bevidst lader være. Det kan være ufuldstændige logins eller logins, hvor Apple allerede har den rigtige kode.</p>
+<button id="omigen">Sammenlign igen med nye filer</button></div></div>
 <div id="selv"><h3>Det klarer sig selv</h3>
 <p class="mute">Her skal du ikke gøre noget.</p>
 <div class="grupper"></div></div>
@@ -84,7 +92,7 @@ ol{margin:0 0 12px;padding-left:24px;max-width:65ch}ol li{margin-bottom:6px}
 <div class="slut">
 <h2 style="margin-top:0">3. Importér og slet filerne</h2>
 <ol>
-<li>I iCloud-adgangskoder: Vælg Tilføj adgangskode, Importer adgangskoder, og vælg filen fra <span id="fra"></span>. Koder, du allerede har hos Apple, bliver ikke overskrevet.</li>
+<li>I iCloud-adgangskoder: Vælg Tilføj adgangskode, Importer adgangskoder, og vælg den nyeste fil fra <span class="fra"></span>. Koder, du allerede har hos Apple, bliver ikke overskrevet.</li>
 <li><strong>Slet begge CSV-filer.</strong> Markér dem i Stifinder, og tryk Shift+Delete. Siden kan ikke slette dem for dig.</li>
 </ol>
 <button id="ryd">Ryd og start forfra</button>
@@ -103,8 +111,8 @@ let browser='Edge';
 // nøgle, navn, forklaring, kræver handling
 const GRUPPER=[
  ['forskellig','{b} og Apple har forskellige koder','Find ud af, hvilken kode der virker. Er det den fra {b}, så ret den i Apples app. Ellers bliver den gamle kode stående hos Apple.',true],
- ['flere','Gemt flere gange i {b} med forskellige koder','Find den kode, der virker, og slet de andre i {b}. Tjek også, at Apple ikke har en gammel kode. Eksportér derefter en ny fil fra {b}.',true],
- ['mangler','Ufuldstændige i {b}','Koden eller webadressen mangler. Udfyld den i {b}, og eksportér en ny fil, eller spring loginet over.',true],
+ ['flere','Gemt flere gange i {b} med forskellige koder','Find den kode, der virker, og slet de andre i {b}. Tjek også, at Apple ikke har en gammel kode.',true],
+ ['mangler','Ufuldstændige i {b}','Koden eller webadressen mangler. Udfyld den i {b}, eller spring loginet over.',true],
  ['nye','Nye til Apple','Apple har dem ikke endnu. De skulle komme med, når du importerer. Et login kan stadig findes hos Apple under en lidt anden adresse.',false],
  ['ens','Allerede hos Apple','Samme kode begge steder.',false]];
 const navn=t=>t.replaceAll('{b}',browser);
@@ -158,8 +166,8 @@ function el(n,t){const e=document.createElement(n);if(t!==undefined)e.textConten
 function visStatus(){
   const ids=GRUPPER.filter(g=>g[3]).flatMap(g=>res[g[0]].map(x=>g[0]+x.id));
   const n=ids.filter(i=>klar.has(i)).length;
-  $('#status').textContent=!ids.length?'Du skal ikke rette noget. Gå videre til trin 3.'
-    :n===ids.length?'Alt er ordnet. Gå videre til trin 3.':`${n} af ${ids.length} ordnet`;
+  $('#status').textContent=!ids.length?'Der er ikke noget at rette. Gå videre til trin 3, og importér.'
+    :n===ids.length?'Alt er ordnet. Eksportér nye filer, og sammenlign igen, før du importerer.':`${n} af ${ids.length} ordnet`;
 }
 function raekke(x,k,handling){
   const li=el('li'),t=el('div');t.className='t';
@@ -185,6 +193,7 @@ function tegn(){
     d.append(h,el('p',navn(hj)),u);
     $(handling?'#ret .grupper':'#selv .grupper').append(d);
   }
+  $('#igen').hidden=!!s;
   for(const i of['#ret','#selv'])$(i).hidden=!$(i+' .grupper').children.length;
   $('#intet').hidden=!($('#ret').hidden&&$('#selv').hidden);
   visStatus();
@@ -204,7 +213,7 @@ async function tag(felt,fil){
   tegn();
 }
 function nulstil(d){delete data[d.dataset.k];res=null;klar.clear();$('#fejl').textContent='';d.classList.remove('ok');d.querySelector('span').textContent=TOMTEKST}
-function visBrowser(){browser=$('#kilde input:checked').value;$('[data-k=browser] b').textContent='Fil fra '+browser;$('#fra').textContent=browser;$('#eksport').textContent=EKSPORT[browser]}
+function visBrowser(){browser=$('#kilde input:checked').value;$('[data-k=browser] b').textContent='Fil fra '+browser;document.querySelectorAll('.fra').forEach(x=>x.textContent=browser);$('#eksport').textContent=EKSPORT[browser]}
 // Edge og Chrome eksporterer samme kolonner, så filen kan ikke afsløre, hvilken browser den er fra.
 $('#kilde').onchange=()=>{visBrowser();nulstil($('[data-k=browser]'));tegn()};
 visBrowser();
@@ -218,7 +227,7 @@ document.querySelectorAll('.drop').forEach(d=>{
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>e.preventDefault());
 $('#soeg').oninput=tegn;
-$('#ryd').onclick=()=>{$('#soeg').value='';document.querySelectorAll('.drop').forEach(nulstil);tegn();scrollTo(0,0)};
+$('#ryd').onclick=$('#omigen').onclick=e=>{const igen=e.currentTarget.id==='omigen';$('#soeg').value='';document.querySelectorAll('.drop').forEach(nulstil);tegn();if(igen){$('.files').scrollIntoView({block:'center'});$('.drop input').focus({preventScroll:true})}else scrollTo(0,0)};
 </script>
 </body>
 </html>

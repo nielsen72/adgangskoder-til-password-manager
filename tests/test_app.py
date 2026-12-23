@@ -71,6 +71,22 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
 
     s.check("#kilde input[value=Edge]")  # browserskift fjerner den gamle fil
     assert s.locator("#res").is_hidden()
+    # Runde to: når alt er ordnet, henviser siden til ny sammenligning, og rettede filer giver en tom liste
+    felt.nth(0).set_input_files(fra)
+    felt.nth(1).set_input_files(apple)
+    s.wait_for_selector("#res:not([hidden])")
+    for c in s.locator("#ret li input").all():
+        c.check()
+    assert "sammenlign igen" in s.inner_text("#status")
+    s.click("#omigen")
+    assert s.locator("#res").is_hidden()
+    fra.write_text("name,url,username,password,note\na,https://ens.dk/,bo,k1,\n", encoding="utf-8")
+    apple.write_text("Title,URL,Username,Password,Notes,OTPAuth\na,https://ens.dk/,bo,k1,,\n", encoding="utf-8")
+    felt.nth(0).set_input_files(fra)
+    felt.nth(1).set_input_files(apple)
+    s.wait_for_selector("#res:not([hidden])")
+    assert "ikke noget at rette" in s.inner_text("#status") and s.locator("#ret").is_hidden()
+
     eks = APP.parent / "eksempler"  # tallene står i README.md
     felt.nth(0).set_input_files(eks / "eksempel-browser.csv")
     felt.nth(1).set_input_files(eks / "eksempel-apple.csv")
