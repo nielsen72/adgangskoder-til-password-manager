@@ -1,11 +1,12 @@
 # Flyt adgangskoder til password manager
 
-Et lille værktøj til dig, der vil flytte adgangskoder fra Edge eller Chrome på Windows til Apples app Adgangskoder eller 1Password. Det guider dig gennem eksport og import og viser, hvor browseren og din password manager har forskellige koder, før du importerer.
+Et lille værktøj til dig, der vil flytte adgangskoder fra Edge eller Chrome på Windows til Apples app Adgangskoder, 1Password eller Proton Pass. Det guider dig gennem eksport og import og viser, hvor browseren og din password manager har forskellige koder, før du importerer.
 
-De to password managere håndterer import forskelligt:
+De tre password managere håndterer import forskelligt:
 
 - **Apple** overskriver ikke koder, du allerede har. Du importerer browserens egen fil.
 - **1Password** opretter alt i filen som nye logins, også dem, du har i forvejen. Værktøjet laver derfor filen `Til-1Password.csv` med kun de nye logins.
+- **Proton Pass** kan ifølge brugere også give dubletter. Derfor laver værktøjet filen `Til-Proton-Pass.csv` med kun de nye logins.
 
 Værktøjet er én HTML-fil. Det kræver ingen installation.
 
@@ -17,12 +18,14 @@ Værktøjet er én HTML-fil. Det kræver ingen installation.
 2. **Eksportér fra din password manager** på pc'en:
    - **Apple:** Åbn iCloud-adgangskoder, og vælg Eksporter adgangskoder.
    - **1Password 8:** Klik på ⋯ øverst i sidepanelet → Export → din konto → CSV.
+   - **Proton Pass:** Indstillinger → Eksportér → CSV. Vælg ikke ZIP eller PGP.
 3. **Sammenlign:** Åbn et privat vindue med Ctrl+Shift+N, og træk `Flyt-Adgangskoder-til-Password-Manager.html` ind i det. Vælg browser og password manager, og vælg de to filer.
 4. **Ret forskellene:** Gå listen "Det skal du rette før import" igennem.
 5. **Sammenlign igen:** Slet de gamle CSV-filer, eksportér nye fra både browseren og din password manager, og gentag trin 3. Fortsæt, til feltet øverst er grønt.
 6. **Importér:**
    - **Apple:** I iCloud-adgangskoder vælger du Tilføj adgangskode → Importer adgangskoder → browserens nyeste CSV-fil.
    - **1Password:** Klik på Gem importfil til 1Password. Log ind på 1Password.com, vælg import, og upload `Til-1Password.csv` som en fil fra din browser. Brug ikke browserens egen fil, for så får du dubletter.
+   - **Proton Pass:** Klik på Gem importfil til Proton Pass. Åbn Indstillinger → Importér i Proton Pass, vælg din browser som udbyder, og upload `Til-Proton-Pass.csv`.
 7. **Slet alle CSV-filerne** med Shift+Delete.
 
 Bruger du både Edge og Chrome, så tag dem én ad gangen. Eksportér fra din password manager igen, før du sammenligner den anden browser.
@@ -31,16 +34,16 @@ Menunavne kan afvige lidt mellem versioner.
 
 ## Prøv det med eksempelfiler
 
-Mappen `eksempler` har seks filer med opdigtede logins, så du kan se værktøjet i brug uden dine egne koder. Åbn `Flyt-Adgangskoder-til-Password-Manager.html`, og vælg filerne parvis:
+Mappen `eksempler` har otte filer med opdigtede logins, så du kan se værktøjet i brug uden dine egne koder. Åbn `Flyt-Adgangskoder-til-Password-Manager.html`, og vælg filerne parvis:
 
-| Fil fra Edge eller Chrome | Fil fra Apple eller 1Password | Resultat |
+| Fil fra Edge eller Chrome | Fil fra din password manager | Resultat |
 |---|---|---|
-| `eksempel-browser.csv` | `eksempel-apple.csv` eller `eksempel-1password.csv` | Gult: Vent med at importere. 4 logins skal rettes |
-| `eksempel-browser-rettet.csv` | `eksempel-apple-rettet.csv` eller `eksempel-1password-rettet.csv` | Grønt: Klar til import. 4 nye logins |
+| `eksempel-browser.csv` | `eksempel-apple.csv`, `eksempel-1password.csv` eller `eksempel-proton-pass.csv` | Gult: Vent med at importere. 4 logins skal rettes |
+| `eksempel-browser-rettet.csv` | `eksempel-apple-rettet.csv`, `eksempel-1password-rettet.csv` eller `eksempel-proton-pass-rettet.csv` | Grønt: Klar til import. 4 nye logins |
 
 For at se hele forløbet: Begynd med det første par, vælg Rettet ved alle fire logins, klik på Vælg nye filer, og vælg det andet par.
 
-Importér ikke eksempelfilerne i Apples app eller 1Password. Så får du de opdigtede logins ind mellem dine rigtige.
+Importér ikke eksempelfilerne i din password manager. Så får du de opdigtede logins ind mellem dine rigtige.
 
 ## Resultatet
 
@@ -75,9 +78,9 @@ Grønt er ikke en garanti for, at hvert login bliver importeret. Kig resultatet 
 
 ## Sikkerhed
 
-- CSV-filer indeholder koder i klar tekst. Del dem aldrig, og læg dem aldrig i dette repository. `.gitignore` udelukker alle CSV-filer undtagen de seks eksempelfiler.
+- CSV-filer indeholder koder i klar tekst. Del dem aldrig, og læg dem aldrig i dette repository. `.gitignore` udelukker alle CSV-filer undtagen de otte eksempelfiler.
 - Filerne læses kun i browseren på din egen computer. Sidens Content Security Policy blokerer netværkskald.
-- Koderne vises aldrig på skærmen, og siden husker intet, når den lukkes. Den eneste fil, den laver, er `Til-1Password.csv`, og kun når du klikker på knappen. Den er også i klar tekst, så slet den efter importen.
+- Koderne vises aldrig på skærmen, og siden husker intet, når den lukkes. Den eneste fil, den laver, er importfilen til 1Password eller Proton Pass, og kun når du klikker på knappen. Den er også i klar tekst, så slet den efter importen.
 - Browserudvidelser har som standard ikke adgang til filer, der åbnes fra din egen pc. Har en udvidelse fået den adgang, kan den i princippet læse de valgte CSV-filer, og sidens spærring stopper den ikke. Brug derfor et privat vindue, hvor udvidelser normalt er slået fra.
 - Du kan tjekke dine udvidelser på `edge://extensions` eller `chrome://extensions`. Under Detaljer skal adgang til fil-webadresser og tilladelse i InPrivate/inkognito være slået fra.
 - Alle programmer på pc'en kan læse CSV-filerne. Lav dem først, når du er klar, og slet dem lige efter importen.
@@ -85,7 +88,7 @@ Grønt er ikke en garanti for, at hvert login bliver importeret. Kig resultatet 
 ## Begrænsninger
 
 - Den præcise webadresse sammenlignes (uden `www.`). `login.side.dk` og `side.dk` tæller som to steder.
-- Arkiverede logins i 1Password tælles ikke med.
+- Arkiverede logins i 1Password og noter, aliasser og kort i Proton Pass tælles ikke med.
 - Adgangsnøgler (passkeys) er ikke med i CSV-filerne.
 - Værktøjet kan ikke slette CSV-filerne for dig.
 - Det er testet i Chromium med opdigtede data, men ikke med rigtige eksportfiler.

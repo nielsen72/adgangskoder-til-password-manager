@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
     felt = s.locator(".drop input")
 
     felt.nth(0).set_input_files(apple)  # forkert felt
-    s.wait_for_function("document.querySelector('#fejl').textContent.includes('fra Apple')")
+    s.locator("#fejl", has_text="fra Apple").wait_for()
 
     for navn in ("Edge", "Chrome"):
         s.check(f"#kilde input[value={navn}]")
@@ -121,34 +121,44 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
     vaelg(*gamle)
     assert tilstand() == "vent" and s.get_by_text("Stadig ikke rettet").count() == 0
 
-    # 1Password: Apples fil afvises, og importfilen indeholder kun de nye logins
-    s.check("#til input[value='1Password']")
-    assert s.locator("#res").is_hidden() and s.inner_text("[data-k=maal] b") == "Fil fra 1Password"
-    felt.nth(1).set_input_files(gamle[1])
-    s.wait_for_function("document.querySelector('#fejl').textContent.includes('fra Apple')")
-    vaelg(gamle[0], eks / "eksempel-1password.csv")
-    assert "Edge og 1Password har forskellige koder" in s.inner_text("#ret")
-    assert tilstand() == "vent" and s.locator("#hent").is_hidden()
-    tryk("Rettet")
-    s.click("#omigen")
-    vaelg(nye[0], eks / "eksempel-1password-rettet.csv")
-    assert tilstand() == "klar" and "4 nye" in s.inner_text("#detalje")
-    assert "Apple" not in s.inner_text("#res") + s.inner_text("#eksportmaal")
-    with s.expect_download() as d:
-        s.click("#hent")
-    assert d.value.suggested_filename == "Til-1Password.csv"
-    with open(d.value.path(), encoding="utf-8", newline="") as fil:
-        raekker = list(csv.DictReader(fil))
-    kilde = list(csv.DictReader(open(nye[0], encoding="utf-8", newline="")))
-    navne = {"forum.example", "bibliotek.example", "rejser.example", "opskrifter.example"}
-    assert raekker == [x for x in kilde if x["name"] in navne]
-    # Oversprungne logins kommer ikke med
-    s.click("#ryd")
-    vaelg(gamle[0], eks / "eksempel-1password.csv")
-    tryk("Spring over")
-    with s.expect_download() as d:
-        s.click("#hent")
-    assert {x["name"] for x in csv.DictReader(open(d.value.path(), encoding="utf-8"))} == {"rejser.example", "opskrifter.example"}
+    # 1Password og Proton Pass: Apples fil afvises, og importfilen indeholder kun de nye logins
+    for pm, navn, importfil in (("1Password", "1password", "Til-1Password.csv"), ("Proton Pass", "proton-pass", "Til-Proton-Pass.csv")):
+        s.check(f"#til input[value='{pm}']")
+        assert s.locator("#res").is_hidden() and s.inner_text("[data-k=maal] b") == f"Fil fra {pm}"
+        felt.nth(1).set_input_files(gamle[1])
+        s.locator("#fejl", has_text="fra Apple").wait_for()
+        vaelg(gamle[0], eks / f"eksempel-{navn}.csv")
+        assert f"Edge og {pm} har forskellige koder" in s.inner_text("#ret")
+        assert tilstand() == "vent" and s.locator("#hent").is_hidden()
+        tryk("Rettet")
+        s.click("#omigen")
+        vaelg(nye[0], eks / f"eksempel-{navn}-rettet.csv")
+        assert tilstand() == "klar" and "4 nye" in s.inner_text("#detalje")
+        assert "5 logins" in s.inner_text("[data-k=maal] span")
+        assert s.locator("details[data-k=ens] li").count() == 4
+        assert "Apple" not in s.inner_text("#res") + s.inner_text("#eksportmaal")
+        with s.expect_download() as d:
+            s.click("#hent")
+        assert d.value.suggested_filename == importfil
+        with open(d.value.path(), encoding="utf-8", newline="") as fil:
+            raekker = list(csv.DictReader(fil))
+        kilde = list(csv.DictReader(open(nye[0], encoding="utf-8", newline="")))
+        navne = {"forum.example", "bibliotek.example", "rejser.example", "opskrifter.example"}
+        assert raekker == [x for x in kilde if x["name"] in navne]
+        # Oversprungne logins kommer ikke med
+        s.click("#ryd")
+        vaelg(gamle[0], eks / f"eksempel-{navn}.csv")
+        tryk("Spring over")
+        with s.expect_download() as d:
+            s.click("#hent")
+        assert {x["name"] for x in csv.DictReader(open(d.value.path(), encoding="utf-8"))} == {"rejser.example", "opskrifter.example"}
+
+    # Proton Pass: brugernavn i begge kolonner og flere webadresser genkendes
+    fra.write_text("name,url,username,password,note\na,https://app.to.dk/,bo,k1,\nb,https://to.dk/,bo@x.dk,k1,\nc,https://tre.dk/,bo,k1,\n", encoding="utf-8")
+    apple.write_text('type,name,url,email,username,password,note,totp,createTime,modifyTime,vault\nlogin,a,"https://to.dk/, https://app.to.dk/",bo@x.dk,bo,k1,,,1,1,P\nalias,b,https://tre.dk/,bo,,,,,1,1,P\n', encoding="utf-8")
+    vaelg(fra, apple)
+    assert s.locator("details[data-k=ens] li b").all_text_contents() == ["app.to.dk", "to.dk"]
+    assert s.locator("details[data-k=nye] li b").all_text_contents() == ["tre.dk"]
 
     assert s.evaluate("fetch('https://example.com').then(()=>false,()=>true)")
     assert not fejl, fejl

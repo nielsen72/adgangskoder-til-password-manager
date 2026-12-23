@@ -1,0 +1,8 @@
+type,name,url,email,username,password,note,totp,createTime,modifyTime,vault
+login,avis.example,https://avis.example/,anna@example.com,,Eksempel-Avis-1,,,1766476800,1766476800,Personal
+login,netbutik.example,https://netbutik.example/,anna@example.com,,Eksempel-Butik-NY,,,1766476800,1766476800,Personal
+login,streaming.example,https://streaming.example/,,anna,Eksempel-Film-NY,,,1766476800,1766476800,Personal
+login,vejr.example,"https://vejr.example/, https://app.vejr.example/",anna@example.com,,Eksempel-Vejr-1,"Note på
+to linjer",,1766476800,1766476800,Personal
+login,kun-i-proton-pass.example,https://kun-i-proton-pass.example/,anna@example.com,,Eksempel-Proton-1,,,1766476800,1766476800,Personal
+note,Opdigtet note,,,,,Noter tælles ikke med,,1766476800,1766476800,Personal
