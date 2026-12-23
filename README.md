@@ -12,7 +12,7 @@ Værktøjet er én HTML-fil. Det kræver ingen installation.
 2. **Eksportér fra Apple:** Åbn iCloud-adgangskoder på pc'en, og vælg Eksporter adgangskoder.
 3. **Sammenlign:** Åbn `Flyt-Adgangskoder-til-Apple.html`, vælg Edge eller Chrome, og vælg de to filer.
 4. **Ret forskellene:** Gå listen "Det skal du rette før import" igennem.
-5. **Sammenlign igen:** Slet de gamle CSV-filer, eksportér nye fra både browseren og Apple, og gentag trin 3. Fortsæt, til listen er tom, eller til der kun er logins tilbage, som du bevidst lader være.
+5. **Sammenlign igen:** Slet de gamle CSV-filer, eksportér nye fra både browseren og Apple, og gentag trin 3. Fortsæt, til feltet øverst er grønt.
 6. **Importér:** I iCloud-adgangskoder vælger du Tilføj adgangskode → Importer adgangskoder → browserens nyeste CSV-fil.
 7. **Slet begge CSV-filer** med Shift+Delete.
 
@@ -22,13 +22,14 @@ Menunavne kan afvige lidt mellem versioner.
 
 ## Prøv det med eksempelfiler
 
-Mappen `eksempler` har to filer med opdigtede logins, så du kan se værktøjet i brug uden dine egne koder:
+Mappen `eksempler` har fire filer med opdigtede logins, så du kan se værktøjet i brug uden dine egne koder. Åbn `Flyt-Adgangskoder-til-Apple.html`, og vælg filerne parvis:
 
-1. Åbn `Flyt-Adgangskoder-til-Apple.html`.
-2. Vælg `eksempler/eksempel-browser.csv` som filen fra Edge eller Chrome.
-3. Vælg `eksempler/eksempel-apple.csv` som filen fra Apple.
+| Fil fra Edge eller Chrome | Fil fra Apple | Resultat |
+|---|---|---|
+| `eksempel-browser.csv` | `eksempel-apple.csv` | Gult: Vent med at importere. 4 logins skal rettes |
+| `eksempel-browser-rettet.csv` | `eksempel-apple-rettet.csv` | Grønt: Klar til import. 4 nye logins |
 
-Du skulle få 4 logins under "Det skal du rette før import" (2 med forskellige koder, 1 gemt flere gange og 1 ufuldstændigt) og 4 under "Det klarer sig selv" (2 nye og 2, der allerede er hos Apple).
+For at se hele forløbet: Begynd med det første par, vælg Rettet ved alle fire logins, klik på Vælg nye filer, og vælg det andet par.
 
 Importér ikke eksempelfilerne i Apples app. Så får du de opdigtede logins ind mellem dine rigtige.
 
@@ -44,7 +45,17 @@ Hvert login står kun ét sted.
 | Gemt flere gange i browseren med forskellige koder | Behold den, der virker, slet de andre i browseren, og tjek Apples kode |
 | Ufuldstændige i browseren | Udfyld kode eller webadresse, eller spring loginet over |
 
-Hakket "Ordnet" er kun en huskeliste. Det ændrer ikke dine koder, og det gemmes ikke, når siden lukkes.
+Vælg **Rettet**, når du har ændret koden, eller **Spring over**, hvis du vil lade loginet være. Knapperne ændrer ikke dine koder, og valgene glemmes, når siden lukkes.
+
+Feltet øverst viser, hvor langt du er:
+
+| Felt | Betydning |
+|---|---|
+| Gult: Vent med at importere | Der er logins, du ikke har taget stilling til, eller rettelser, der ikke slog igennem |
+| Blåt: Eksportér igen, og sammenlign | Du har rettet, men de valgte filer er de gamle |
+| Grønt: Klar til import | Der er ingen kendte problemer i de valgte filer ud over dem, du har sprunget over |
+
+Grønt er ikke en garanti for, at Apple tager imod hvert login. Se også Apples egen liste efter importen.
 
 **Det klarer sig selv**
 
@@ -55,7 +66,7 @@ Hakket "Ordnet" er kun en huskeliste. Det ændrer ikke dine koder, og det gemmes
 
 ## Sikkerhed
 
-- CSV-filer indeholder koder i klar tekst. Del dem aldrig, og læg dem aldrig i dette repository. `.gitignore` udelukker alle CSV-filer undtagen de to eksempelfiler.
+- CSV-filer indeholder koder i klar tekst. Del dem aldrig, og læg dem aldrig i dette repository. `.gitignore` udelukker alle CSV-filer undtagen de fire eksempelfiler.
 - Filerne læses kun i browseren på din egen computer. Sidens Content Security Policy blokerer netværkskald.
 - Koderne vises aldrig på skærmen, og intet gemmes, når siden lukkes.
 - Browserudvidelser kan i nogle tilfælde læse åbne sider. Slå dem fra, du ikke stoler på.

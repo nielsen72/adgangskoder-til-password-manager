@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flyt adgangskoder til Apple</title>
 <style>
-:root{color-scheme:light dark;--bg:#f4f6f5;--card:#fff;--ink:#17211d;--mute:#5a6862;--line:#d5ddd9;--acc:#0b6b4f;--on:#fff;--warn:#8f4a00;--err:#a8201a}
-@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2320;--ink:#e8eeeb;--mute:#a0afa8;--line:#34403b;--acc:#63cfa8;--on:#0d1714;--warn:#f0b36a;--err:#ff958c}}
+:root{color-scheme:light dark;--bg:#f4f6f5;--card:#fff;--ink:#17211d;--mute:#5a6862;--line:#d5ddd9;--acc:#0b6b4f;--on:#fff;--warn:#8a4600;--err:#a8201a;--warnbg:#fff1dc;--info:#1d4f91;--infobg:#e6effb;--okbg:#def3ea}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2320;--ink:#e8eeeb;--mute:#a0afa8;--line:#34403b;--acc:#63cfa8;--on:#0d1714;--warn:#f0b36a;--err:#ff958c;--warnbg:#38290f;--info:#9cc4f7;--infobg:#172a42;--okbg:#12342a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
 main{max-width:860px;margin:0 auto;padding:40px 20px 64px}
@@ -28,7 +28,14 @@ p{margin:0 0 12px;max-width:65ch}.mute{color:var(--mute)}
 button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 h3{font-size:18px;line-height:1.3;margin:28px 0 4px;font-weight:650}
-#status{font-weight:600;margin:20px 0 12px}
+#boks{position:sticky;top:8px;z-index:1;display:flex;gap:14px;margin:20px 0 14px;padding:14px 16px;border:2px solid;border-radius:10px}
+#boks svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#boks b{display:block;font-size:19px;line-height:1.3}
+#boks button{margin-top:10px;color:inherit;border-color:currentColor}
+#boks.vent{color:var(--warn);background:var(--warnbg)}
+#boks.igen{color:var(--info);background:var(--infobg)}
+#boks.klar{color:var(--acc);background:var(--okbg)}
+html{scroll-padding-top:150px}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:12px}
 summary{padding:13px 16px;cursor:pointer;font-weight:600}
 summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
@@ -37,10 +44,12 @@ details p{margin:0;padding:0 16px 14px}
 #soeg{font:inherit;width:100%;padding:10px 12px;margin:4px 0 12px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
 ul{list-style:none;margin:0;padding:0}
 ul li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding:11px 16px;border-top:1px solid var(--line)}
-li label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0}
-li input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.valg{display:flex;flex-wrap:wrap;gap:8px}
+.valg button{padding:6px 12px}
+.valg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .t{min-width:0;overflow-wrap:anywhere}.t b{display:block;font-weight:600}.t span{color:var(--mute)}
-li.klar .t{opacity:.6;text-decoration:line-through}
+.t em{display:block;font-style:normal;font-weight:600;color:var(--warn)}
+li.faerdig .t{opacity:.6}
 .tom{padding:20px 16px;color:var(--mute)}
 h2{font-size:21px;line-height:1.3;margin:32px 0 10px;font-weight:650}
 ol{margin:0 0 12px;padding-left:24px;max-width:65ch}ol li{margin-bottom:6px}
@@ -72,23 +81,19 @@ ol{margin:0 0 12px;padding-left:24px;max-width:65ch}ol li{margin-bottom:6px}
 </div>
 <p id="fejl" role="alert"></p>
 <section id="res" hidden>
-<p id="status" role="status"></p>
+<div>
+<div id="boks"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ikon"/></svg>
+<div><div role="status"><b id="status"></b><span id="detalje"></span></div>
+<button id="omigen">Vælg nye filer</button></div></div>
 <input id="soeg" type="search" placeholder="Søg efter side eller brugernavn" aria-label="Søg efter side eller brugernavn">
 <div id="ret"><h3>Det skal du rette før import</h3>
-<p class="mute">Sæt hak ved Ordnet, når du er færdig med et login. Det er kun en huskeliste og ændrer ikke noget i Edge, Chrome eller hos Apple.</p>
-<div class="grupper"></div>
-<div id="igen"><h3>Når du har rettet: Sammenlign igen</h3>
-<ol>
-<li>Slet de gamle CSV-filer med Shift+Delete.</li>
-<li>Eksportér nye filer fra både <span class="fra"></span> og Apple, som i trin 1.</li>
-<li>Klik på knappen, og vælg de nye filer. Det, du har rettet, er nu væk fra listen.</li>
-</ol>
-<p>Du kan importere, når listen er tom, eller når der kun er logins tilbage, som du bevidst lader være. Det kan være ufuldstændige logins eller logins, hvor Apple allerede har den rigtige kode.</p>
-<button id="omigen">Sammenlign igen med nye filer</button></div></div>
+<p class="mute">Vælg Rettet, når du har ændret koden i Apples app eller din browser. Vælg Spring over, hvis du vil lade loginet være. Knapperne ændrer ikke selv noget i dine koder.</p>
+<div class="grupper"></div></div>
 <div id="selv"><h3>Det klarer sig selv</h3>
 <p class="mute">Her skal du ikke gøre noget.</p>
 <div class="grupper"></div></div>
 <p id="intet" class="tom">Ingen logins passer til søgningen.</p>
+</div>
 <div class="slut">
 <h2 style="margin-top:0">3. Importér og slet filerne</h2>
 <ol>
@@ -111,12 +116,18 @@ let browser='Edge';
 // nøgle, navn, forklaring, kræver handling
 const GRUPPER=[
  ['forskellig','{b} og Apple har forskellige koder','Find ud af, hvilken kode der virker. Er det den fra {b}, så ret den i Apples app. Ellers bliver den gamle kode stående hos Apple.',true],
- ['flere','Gemt flere gange i {b} med forskellige koder','Find den kode, der virker, og slet de andre i {b}. Tjek også, at Apple ikke har en gammel kode.',true],
+ ['flere','Gemt flere gange i {b} med forskellige koder','Find den kode, der virker, og slet de andre i {b}. Tjek også, at Apple ikke har en gammel kode. Springer du over, er det uvist, hvilken af koderne Apple får.',true],
  ['mangler','Ufuldstændige i {b}','Koden eller webadressen mangler. Udfyld den i {b}, eller spring loginet over.',true],
  ['nye','Nye til Apple','Apple har dem ikke endnu. De skulle komme med, når du importerer. Et login kan stadig findes hos Apple under en lidt anden adresse.',false],
  ['ens','Allerede hos Apple','Samme kode begge steder.',false]];
 const navn=t=>t.replaceAll('{b}',browser);
-let data={},res=null,klar=new Set(),aabne=new Set();
+let data={},res=null,aabne=new Set();
+
+// valg: gruppe+login -> 'rettet' eller 'over'. proevet: logins, som er meldt rettet i en tidligere runde.
+let valg=new Map(),proevet=new Set();
+const IKON={vent:'M12 3 2 20h20L12 3ZM12 10v4M12 17v.1',igen:'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5',klar:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12l3 3 5-6'};
+// Nye filer: 'over' huskes, men 'rettet' skal bevises af filerne
+function nyRunde(){for(const[n,v]of valg)if(v.type==='rettet'){proevet.add(v.id);valg.delete(n)}}
 
 function parseCsv(t){
   t=t.replace(/^\uFEFF/,'');
@@ -164,18 +175,28 @@ function sammenlign(fra,apple){
 }
 function el(n,t){const e=document.createElement(n);if(t!==undefined)e.textContent=t;return e}
 function visStatus(){
-  const ids=GRUPPER.filter(g=>g[3]).flatMap(g=>res[g[0]].map(x=>g[0]+x.id));
-  const n=ids.filter(i=>klar.has(i)).length;
-  $('#status').textContent=!ids.length?'Der er ikke noget at rette. Gå videre til trin 3, og importér.'
-    :n===ids.length?'Alt er ordnet. Eksportér nye filer, og sammenlign igen, før du importerer.':`${n} af ${ids.length} ordnet`;
+  const alle=GRUPPER.filter(g=>g[3]).flatMap(g=>res[g[0]].map(x=>valg.get(g[0]+x.id)?.type));
+  const rettet=alle.filter(v=>v==='rettet').length,over=alle.filter(v=>v==='over').length,aabent=alle.length-rettet-over;
+  const antal=n=>n===1?'1 login':n+' logins',sprunget=over?` ${over} er sprunget over.`:'';
+  let t,h,d;
+  if(aabent){t='vent';h='Vent med at importere';d=`${antal(aabent)} mangler at blive rettet eller sprunget over.`+(rettet?` ${rettet} er rettet.`:'')+sprunget}
+  else if(rettet){t='igen';h='Eksportér igen, og sammenlign';d=`${rettet} er rettet.${sprunget} Slet de gamle CSV-filer, eksportér nye fra både ${browser} og Apple, og vælg dem her. Så kan siden kontrollere rettelserne.`}
+  else if(!res.nye.length&&!over){t='klar';h='Alt er allerede hos Apple';d='Du behøver ikke importere noget. Husk at slette CSV-filerne.'}
+  else{t='klar';h='Klar til import';d=`Gå til trin 3, og importér filen ${data.browser.navn} i Apples app. `+(res.nye.length===1?'1 nyt login skulle komme med.':`${res.nye.length} nye logins skulle komme med.`)+sprunget}
+  $('#boks').className=t;$('#ikon').setAttribute('d',IKON[t]);$('#status').textContent=h;$('#detalje').textContent=d;
+  $('#omigen').hidden=t!=='igen';
 }
 function raekke(x,k,handling){
   const li=el('li'),t=el('div');t.className='t';
   t.append(el('b',x.side||'Ingen webadresse'),el('span',x.bruger||'Intet brugernavn'));li.append(t);
-  if(handling){const l=el('label'),c=el('input'),id=k+x.id;c.type='checkbox';c.checked=klar.has(id);li.classList.toggle('klar',c.checked);
-    c.setAttribute('aria-label',`Ordnet: ${x.side} ${x.bruger}`);
-    c.onchange=()=>{c.checked?klar.add(id):klar.delete(id);li.classList.toggle('klar',c.checked);visStatus()};
-    l.append(c,'Ordnet');li.append(l)}
+  if(handling){
+    const n=k+x.id,v=el('div'),b=[['rettet','Rettet'],['over','Spring over']].map(([type,tekst])=>{
+      const c=el('button',tekst);c.setAttribute('aria-label',`${tekst}: ${x.side} ${x.bruger}`);
+      c.onclick=()=>{valg.get(n)?.type===type?valg.delete(n):valg.set(n,{type,id:x.id});vis();visStatus()};
+      return[type,c]});
+    const vis=()=>{const nu=valg.get(n)?.type;li.classList.toggle('faerdig',!!nu);b.forEach(([type,c])=>c.setAttribute('aria-pressed',nu===type))};
+    if(proevet.has(x.id))t.append(el('em','Stadig ikke rettet i de valgte filer'));
+    v.className='valg';v.append(...b.map(y=>y[1]));li.append(v);vis()}
   return li;
 }
 function tegn(){
@@ -193,7 +214,6 @@ function tegn(){
     d.append(h,el('p',navn(hj)),u);
     $(handling?'#ret .grupper':'#selv .grupper').append(d);
   }
-  $('#igen').hidden=!!s;
   for(const i of['#ret','#selv'])$(i).hidden=!$(i+' .grupper').children.length;
   $('#intet').hidden=!($('#ret').hidden&&$('#selv').hidden);
   visStatus();
@@ -202,20 +222,21 @@ async function tag(felt,fil){
   if(!fil)return;
   const k=felt.dataset.k;
   $('#fejl').textContent='';
-  delete data[k];res=null;klar.clear();felt.classList.remove('ok');
+  nyRunde();delete data[k];res=null;felt.classList.remove('ok');
   felt.querySelector('span').textContent=TOMTEKST;
   try{
-    data[k]=laes(await fil.text(),k);
+    data[k]=laes(await fil.text(),k);data[k].navn=fil.name;
     felt.classList.add('ok');
     felt.querySelector('span').textContent=`${fil.name}: ${data[k].length} logins`;
   }catch(e){$('#fejl').textContent=`${fil.name}: ${e.message}`}
   if(data.browser&&data.apple){res=sammenlign(data.browser,data.apple);aabne=new Set(GRUPPER.filter(g=>g[3]).map(g=>g[0]))}
   tegn();
 }
-function nulstil(d){delete data[d.dataset.k];res=null;klar.clear();$('#fejl').textContent='';d.classList.remove('ok');d.querySelector('span').textContent=TOMTEKST}
+function nulstil(d){delete data[d.dataset.k];res=null;$('#fejl').textContent='';d.classList.remove('ok');d.querySelector('span').textContent=TOMTEKST}
 function visBrowser(){browser=$('#kilde input:checked').value;$('[data-k=browser] b').textContent='Fil fra '+browser;document.querySelectorAll('.fra').forEach(x=>x.textContent=browser);$('#eksport').textContent=EKSPORT[browser]}
 // Edge og Chrome eksporterer samme kolonner, så filen kan ikke afsløre, hvilken browser den er fra.
-$('#kilde').onchange=()=>{visBrowser();nulstil($('[data-k=browser]'));tegn()};
+function glem(){valg.clear();proevet.clear()}
+$('#kilde').onchange=()=>{visBrowser();glem();nulstil($('[data-k=browser]'));tegn()};
 visBrowser();
 document.querySelectorAll('.drop').forEach(d=>{
   const i=d.querySelector('input');
@@ -227,7 +248,7 @@ document.querySelectorAll('.drop').forEach(d=>{
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>e.preventDefault());
 $('#soeg').oninput=tegn;
-$('#ryd').onclick=$('#omigen').onclick=e=>{const igen=e.currentTarget.id==='omigen';$('#soeg').value='';document.querySelectorAll('.drop').forEach(nulstil);tegn();if(igen){$('.files').scrollIntoView({block:'center'});$('.drop input').focus({preventScroll:true})}else scrollTo(0,0)};
+$('#ryd').onclick=$('#omigen').onclick=e=>{const igen=e.currentTarget.id==='omigen';igen?nyRunde():glem();$('#soeg').value='';document.querySelectorAll('.drop').forEach(nulstil);tegn();if(igen){$('.files').scrollIntoView({block:'center'});$('.drop input').focus({preventScroll:true})}else scrollTo(0,0)};
 </script>
 </body>
 </html>
