@@ -1,0 +1,7 @@
+Title,URL,Username,Password,Notes,OTPAuth
+avis.example,https://avis.example/,anna@example.com,Eksempel-Avis-1,,
+netbutik.example,https://netbutik.example/,anna@example.com,Eksempel-Butik-GAMMEL,,
+streaming.example,https://streaming.example/,anna,Eksempel-Film-GAMMEL,,
+vejr.example,https://vejr.example/,anna@example.com,Eksempel-Vejr-1,"Note på
+to linjer",
+kun-hos-apple.example,https://kun-hos-apple.example/,anna@example.com,Eksempel-Apple-1,,

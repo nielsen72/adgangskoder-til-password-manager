@@ -1,3 +1,6 @@
 # Eksporterede adgangskoder må aldrig ende i repositoryet
 *.csv
+# Kun de to opdigtede eksempelfiler er tilladt
+!eksempler/eksempel-browser.csv
+!eksempler/eksempel-apple.csv
 __pycache__/

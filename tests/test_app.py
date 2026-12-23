@@ -59,6 +59,13 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
 
     s.check("#kilde input[value=Edge]")  # browserskift fjerner den gamle fil
     assert s.locator("#res").is_hidden()
+    eks = APP.parent / "eksempler"  # tallene står i README.md
+    felt.nth(0).set_input_files(eks / "eksempel-browser.csv")
+    felt.nth(1).set_input_files(eks / "eksempel-apple.csv")
+    s.wait_for_selector("#res:not([hidden])")
+    for k, n in {"forskellig": 2, "flere": 1, "mangler": 1, "nye": 3, "ens": 2}.items():
+        assert f"({n})" in s.inner_text(f"#faner [data-k={k}]"), k
+
     assert s.evaluate("fetch('https://example.com').then(()=>false,()=>true)")
     assert not fejl, fejl
     b.close()

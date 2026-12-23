@@ -19,6 +19,18 @@ Bruger du både Edge og Chrome, så tag dem én ad gangen. Eksportér fra Apple 
 
 Menunavne kan afvige lidt mellem versioner.
 
+## Prøv det med eksempelfiler
+
+Mappen `eksempler` har to filer med opdigtede logins, så du kan se værktøjet i brug uden dine egne koder:
+
+1. Åbn `Flyt-Adgangskoder-til-Apple.html`.
+2. Vælg `eksempler/eksempel-browser.csv` som filen fra Edge eller Chrome.
+3. Vælg `eksempler/eksempel-apple.csv` som filen fra Apple.
+
+Du skulle få: Forskellig kode (2), Flere koder (1), Mangler oplysninger (1), Kun i browseren (3) og Ens (2).
+
+Importér ikke eksempelfilerne i Apples app. Så får du de opdigtede logins ind mellem dine rigtige.
+
 ## Fanerne
 
 | Fane | Betydning |
@@ -31,7 +43,7 @@ Menunavne kan afvige lidt mellem versioner.
 
 ## Sikkerhed
 
-- CSV-filer indeholder koder i klar tekst. Del dem aldrig, og læg dem aldrig i dette repository. `.gitignore` udelukker `*.csv`.
+- CSV-filer indeholder koder i klar tekst. Del dem aldrig, og læg dem aldrig i dette repository. `.gitignore` udelukker alle CSV-filer undtagen de to eksempelfiler.
 - Filerne læses kun i browseren på din egen computer. Sidens Content Security Policy blokerer netværkskald.
 - Koderne vises aldrig på skærmen, og intet gemmes, når siden lukkes.
 - Browserudvidelser kan i nogle tilfælde læse åbne sider. Slå dem fra, du ikke stoler på.
