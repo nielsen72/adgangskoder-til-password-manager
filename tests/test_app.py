@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-APP = Path(__file__).resolve().parent.parent / "Sammenlign-Adgangskoder.html"
+APP = Path(__file__).resolve().parent.parent / "Flyt-Adgangskoder-til-Apple.html"
 BROWSER = '''name,url,username,password,note
 a,https://www.ens.dk/login,Bo@x.dk,Hemmelig1,
 b,https://forskel.dk/,bo,NyKode9,
@@ -45,6 +45,7 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
     for navn in ("Edge", "Chrome"):
         s.check(f"#kilde input[value={navn}]")
         assert s.inner_text("[data-k=browser] b") == f"Fil fra {navn}"
+        assert f"I {navn}:" in s.inner_text("#eksport")
         felt.nth(0).set_input_files(fra)
         felt.nth(1).set_input_files(apple)
         s.wait_for_selector("#res:not([hidden])")

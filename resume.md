@@ -1,6 +1,6 @@
-# Sammenlign adgangskoder
+# Flyt adgangskoder til Apple
 
-Et lille værktøj til dig, der vil flytte adgangskoder fra Edge eller Chrome på Windows til Apples app Adgangskoder. Det viser, hvor browseren og Apple har forskellige koder, før du importerer. Det er nyttigt, fordi Apple ikke overskriver koder, du allerede har.
+Et lille værktøj til dig, der vil flytte adgangskoder fra Edge eller Chrome på Windows til Apples app Adgangskoder. Det guider dig gennem eksport og import og viser, hvor browseren og Apple har forskellige koder, før du importerer. Det er nyttigt, fordi Apple ikke overskriver koder, du allerede har.
 
 Værktøjet er én HTML-fil. Det kræver ingen installation.
 
@@ -10,7 +10,7 @@ Værktøjet er én HTML-fil. Det kræver ingen installation.
    - **Edge:** Alt+F → Adgangskoder → ⋯ → Eksportér adgangskoder.
    - **Chrome:** ⋮ → Adgangskoder og autofyld → Google Adgangskodeadministrator → Indstillinger → Eksportér adgangskoder → Download fil.
 2. **Eksportér fra Apple:** Åbn iCloud-adgangskoder på pc'en, og vælg Eksporter adgangskoder.
-3. **Sammenlign:** Åbn `Sammenlign-Adgangskoder.html`, vælg Edge eller Chrome, og vælg de to filer.
+3. **Sammenlign:** Åbn `Flyt-Adgangskoder-til-Apple.html`, vælg Edge eller Chrome, og vælg de to filer.
 4. **Ret forskellene:** Gå fanerne igennem, og ret de koder i Apples app, der er forældede.
 5. **Importér:** I iCloud-adgangskoder vælger du Tilføj adgangskode → Importer adgangskoder → browserens CSV-fil.
 6. **Slet begge CSV-filer** med Shift+Delete.
