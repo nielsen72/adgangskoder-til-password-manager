@@ -1,0 +1,3 @@
+# Eksporterede adgangskoder må aldrig ende i repositoryet
+*.csv
+__pycache__/

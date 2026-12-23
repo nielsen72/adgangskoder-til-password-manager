@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sammenlign adgangskoder</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f5;--card:#fff;--ink:#17211d;--mute:#5a6862;--line:#d5ddd9;--acc:#0b6b4f;--on:#fff;--warn:#8f4a00;--err:#a8201a}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2320;--ink:#e8eeeb;--mute:#a0afa8;--line:#34403b;--acc:#63cfa8;--on:#0d1714;--warn:#f0b36a;--err:#ff958c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:650}
+p{margin:0 0 12px;max-width:65ch}.mute{color:var(--mute)}
+#kilde{border:0;padding:0;margin:28px 0 16px;display:flex;flex-wrap:wrap;gap:4px 24px}
+#kilde legend{padding:0;margin-bottom:4px;font-weight:600}
+#kilde label{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer}
+#kilde input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px}
+.drop{display:block;background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:22px;cursor:pointer;overflow-wrap:anywhere}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--acc)}
+.drop.ok{border-style:solid;border-color:var(--acc)}
+.drop b{display:block;font-size:18px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop span{color:var(--mute)}
+#fejl{color:var(--err);font-weight:600}#fejl:empty{display:none}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#faner{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 16px}
+#faner button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#soeg{font:inherit;width:100%;padding:10px 12px;margin:4px 0 12px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:10px}
+li+li{border-top:1px solid var(--line)}
+li label,li div{display:flex;gap:12px;align-items:center;padding:11px 16px}
+li label{cursor:pointer}
+li input{width:18px;height:18px;accent-color:var(--acc);flex:none}
+.t{min-width:0;overflow-wrap:anywhere}.t b{display:block;font-weight:600}.t span{color:var(--mute)}
+li.klar .t{text-decoration:line-through;opacity:.6}
+.tom{padding:20px 16px;color:var(--mute)}
+.slut{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.slut strong{color:var(--warn)}
+[hidden]{display:none!important}
+@media(max-width:600px){.files{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Sammenlign adgangskoder</h1>
+<p>Se, hvor din browser og Apple har forskellige koder, før du importerer.</p>
+<p class="mute">Filerne læses kun her på computeren. Siden kan ikke sende dem videre, og den viser aldrig selve koderne.</p>
+<fieldset id="kilde"><legend>Hvor kommer koderne fra?</legend>
+<label><input type="radio" name="b" value="Edge" checked> Edge</label>
+<label><input type="radio" name="b" value="Chrome"> Chrome</label>
+</fieldset>
+<div class="files">
+<label class="drop" data-k="browser"><input type="file" accept=".csv"><b>Fil fra Edge</b><span>Klik for at vælge, eller træk filen hertil</span></label>
+<label class="drop" data-k="apple"><input type="file" accept=".csv"><b>Fil fra Apple</b><span>Klik for at vælge, eller træk filen hertil</span></label>
+</div>
+<p id="fejl" role="alert"></p>
+<section id="res" hidden>
+<div id="faner"></div>
+<p id="hjaelp"></p>
+<input id="soeg" type="search" placeholder="Søg efter side eller brugernavn" aria-label="Søg efter side eller brugernavn">
+<ul id="liste"></ul>
+<div class="slut">
+<p><strong>Husk at slette begge CSV-filer</strong>, når du har importeret. Markér dem i Stifinder, og tryk Shift+Delete. Siden kan ikke slette dem for dig.</p>
+<button id="ryd">Ryd og start forfra</button>
+</div>
+</section>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const TOMTEKST='Klik for at vælge, eller træk filen hertil';
+let browser='Edge';
+// {b} erstattes med den valgte browser
+const GRUPPER=[
+ ['forskellig','Forskellig kode','Find ud af, hvilken kode der virker. Er det den fra {b}, så ret den i Apples app. Sæt hak, når du er færdig med et login.',true],
+ ['flere','Flere koder i {b}','{b} har flere forskellige koder til samme login. Behold den, der virker.',true],
+ ['mangler','Mangler oplysninger','Kode eller webadresse mangler i {b}. Ret dem i {b}, eller spring dem over.',true],
+ ['nye','Kun i {b}','Disse skulle komme med, når du importerer. Et login kan stadig findes hos Apple under en lidt anden adresse.',false],
+ ['ens','Ens','Samme kode begge steder. Her skal du ikke gøre noget.',false]];
+const navn=t=>t.replaceAll('{b}',browser);
+let data={},res=null,valgt='forskellig',klar=new Set();
+
+function parseCsv(t){
+  t=t.replace(/^\uFEFF/,'');
+  const rows=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"'&&f==='')q=true;
+    else if(c===','){r.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}
+    else f+=c}
+  if(q)throw Error('Filen ser ud til at være ufuldstændig. Eksportér den igen.');
+  if(f!==''||r.length){r.push(f);rows.push(r)}
+  return rows.filter(x=>x.some(y=>y!==''));
+}
+function side(u){
+  return u.trim().replace(/^[a-z][a-z0-9+.\-]*:\/\//i,'').replace(/[\/?#].*$/s,'').replace(/^.*@/,'').toLowerCase().replace(/^www\./,'').replace(/:443$/,'');
+}
+function laes(t,k){
+  const rows=parseCsv(t);
+  if(!rows.length)throw Error('Filen er tom.');
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  const [u,b,p]=['url','username','password'].map(n=>h.indexOf(n));
+  if(u<0||b<0||p<0)throw Error('Det ligner ikke en fil med adgangskoder. Har du valgt den rigtige fil?');
+  if(k==='browser'&&h.includes('title'))throw Error('Det ligner filen fra Apple. Læg den i feltet til Apple.');
+  if(k==='apple'&&h.includes('name')&&!h.includes('title'))throw Error('Det ligner filen fra din browser. Læg den i det andet felt.');
+  if(rows.length<2)throw Error('Der er ingen adgangskoder i filen.');
+  return rows.slice(1).map(r=>{const s=side(r[u]||''),n=(r[b]||'').trim();
+    return{side:s,bruger:n,kode:r[p]||'',id:JSON.stringify([s,n.toLowerCase()])}});
+}
+function sammenlign(fra,apple){
+  const o={forskellig:[],flere:[],mangler:[],nye:[],ens:[]};
+  const saml=l=>{const m=new Map();for(const x of l){if(!m.has(x.id))m.set(x.id,{x,koder:new Set()});m.get(x.id).koder.add(x.kode)}return m};
+  o.mangler=fra.filter(x=>!x.kode||!x.side);
+  const a=saml(apple);
+  for(const[id,g]of saml(fra.filter(x=>x.kode&&x.side))){
+    if(g.koder.size>1)o.flere.push(g.x);
+    if(!a.has(id))o.nye.push(g.x);
+    else if([...g.koder].every(k=>a.get(id).koder.has(k)))o.ens.push(g.x);
+    else o.forskellig.push(g.x);
+  }
+  for(const k in o)o[k]=o[k].map(({side,bruger,id})=>({side,bruger,id})).sort((p,q)=>p.side.localeCompare(q.side,'da')||p.bruger.localeCompare(q.bruger,'da'));
+  return o;
+}
+function el(n,t){const e=document.createElement(n);if(t!==undefined)e.textContent=t;return e}
+function tegn(){
+  $('#res').hidden=!res;
+  if(!res){$('#liste').replaceChildren();$('#faner').replaceChildren();return}
+  $('#faner').replaceChildren(...GRUPPER.map(([k,n])=>{const b=el('button',`${navn(n)} (${res[k].length})`);b.dataset.k=k;b.setAttribute('aria-pressed',k===valgt);
+    b.onclick=()=>{valgt=k;tegn();$(`#faner [data-k=${k}]`).focus()};return b}));
+  const g=GRUPPER.find(x=>x[0]===valgt);
+  $('#hjaelp').textContent=navn(g[2]);
+  const s=$('#soeg').value.trim().toLowerCase();
+  const l=res[valgt].filter(x=>(x.side+' '+x.bruger).toLowerCase().includes(s));
+  $('#liste').replaceChildren(...l.map((x,i)=>{
+    const li=el('li'),w=el(g[3]?'label':'div'),t=el('div');t.className='t';t.style.cssText='display:block;padding:0';
+    t.append(el('b',x.side||'Ingen webadresse'),el('span',x.bruger||'Intet brugernavn'));
+    if(g[3]){const c=el('input'),id=valgt+x.id;c.type='checkbox';c.checked=klar.has(id);li.classList.toggle('klar',c.checked);
+      c.onchange=()=>{c.checked?klar.add(id):klar.delete(id);li.classList.toggle('klar',c.checked)};w.append(c)}
+    w.append(t);li.append(w);return li}));
+  if(!l.length){const li=el('li',s?'Ingen logins passer til søgningen.':'Ingen logins her.');li.className='tom';$('#liste').append(li)}
+}
+async function tag(felt,fil){
+  if(!fil)return;
+  const k=felt.dataset.k;
+  $('#fejl').textContent='';
+  delete data[k];res=null;klar.clear();felt.classList.remove('ok');
+  felt.querySelector('span').textContent=TOMTEKST;
+  try{
+    data[k]=laes(await fil.text(),k);
+    felt.classList.add('ok');
+    felt.querySelector('span').textContent=`${fil.name}: ${data[k].length} logins`;
+  }catch(e){$('#fejl').textContent=`${fil.name}: ${e.message}`}
+  if(data.browser&&data.apple){res=sammenlign(data.browser,data.apple);valgt=(GRUPPER.find(g=>res[g[0]].length)||GRUPPER[0])[0]}
+  tegn();
+}
+function nulstil(d){delete data[d.dataset.k];res=null;klar.clear();$('#fejl').textContent='';d.classList.remove('ok');d.querySelector('span').textContent=TOMTEKST}
+function visBrowser(){browser=$('#kilde input:checked').value;$('[data-k=browser] b').textContent='Fil fra '+browser}
+// Edge og Chrome eksporterer samme kolonner, så filen kan ikke afsløre, hvilken browser den er fra.
+$('#kilde').onchange=()=>{visBrowser();nulstil($('[data-k=browser]'));tegn()};
+visBrowser();
+document.querySelectorAll('.drop').forEach(d=>{
+  const i=d.querySelector('input');
+  i.onchange=async()=>{const f=i.files[0];await tag(d,f);i.value=''};
+  d.ondragover=()=>d.classList.add('over');
+  d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{d.classList.remove('over');tag(d,e.dataTransfer.files[0])};
+});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>e.preventDefault());
+$('#soeg').oninput=tegn;
+$('#ryd').onclick=()=>{$('#soeg').value='';document.querySelectorAll('.drop').forEach(nulstil);tegn();scrollTo(0,0)};
+</script>
+</body>
+</html>
