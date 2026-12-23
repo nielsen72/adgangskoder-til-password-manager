@@ -1,9 +1,10 @@
 """Test med opdigtede data. Kør: pip install playwright && playwright install chromium && python tests/test_app.py"""
+import csv
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-APP = Path(__file__).resolve().parent.parent / "Flyt-Adgangskoder-til-Apple.html"
+APP = Path(__file__).resolve().parent.parent / "Flyt-Adgangskoder-til-Password-Manager.html"
 BROWSER = '''name,url,username,password,note
 a,https://www.ens.dk/login,Bo@x.dk,Hemmelig1,
 b,https://forskel.dk/,bo,NyKode9,
@@ -119,6 +120,35 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
     s.click("#ryd")
     vaelg(*gamle)
     assert tilstand() == "vent" and s.get_by_text("Stadig ikke rettet").count() == 0
+
+    # 1Password: Apples fil afvises, og importfilen indeholder kun de nye logins
+    s.check("#til input[value='1Password']")
+    assert s.locator("#res").is_hidden() and s.inner_text("[data-k=maal] b") == "Fil fra 1Password"
+    felt.nth(1).set_input_files(gamle[1])
+    s.wait_for_function("document.querySelector('#fejl').textContent.includes('fra Apple')")
+    vaelg(gamle[0], eks / "eksempel-1password.csv")
+    assert "Edge og 1Password har forskellige koder" in s.inner_text("#ret")
+    assert tilstand() == "vent" and s.locator("#hent").is_hidden()
+    tryk("Rettet")
+    s.click("#omigen")
+    vaelg(nye[0], eks / "eksempel-1password-rettet.csv")
+    assert tilstand() == "klar" and "4 nye" in s.inner_text("#detalje")
+    assert "Apple" not in s.inner_text("#res") + s.inner_text("#eksportmaal")
+    with s.expect_download() as d:
+        s.click("#hent")
+    assert d.value.suggested_filename == "Til-1Password.csv"
+    with open(d.value.path(), encoding="utf-8", newline="") as fil:
+        raekker = list(csv.DictReader(fil))
+    kilde = list(csv.DictReader(open(nye[0], encoding="utf-8", newline="")))
+    navne = {"forum.example", "bibliotek.example", "rejser.example", "opskrifter.example"}
+    assert raekker == [x for x in kilde if x["name"] in navne]
+    # Oversprungne logins kommer ikke med
+    s.click("#ryd")
+    vaelg(gamle[0], eks / "eksempel-1password.csv")
+    tryk("Spring over")
+    with s.expect_download() as d:
+        s.click("#hent")
+    assert {x["name"] for x in csv.DictReader(open(d.value.path(), encoding="utf-8"))} == {"rejser.example", "opskrifter.example"}
 
     assert s.evaluate("fetch('https://example.com').then(()=>false,()=>true)")
     assert not fejl, fejl
