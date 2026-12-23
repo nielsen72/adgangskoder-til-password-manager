@@ -1,5 +1,7 @@
 # Flyt adgangskoder til password manager
 
+**Dansk** | [English](README.en.md)
+
 Et lille værktøj til dig, der vil flytte adgangskoder fra Edge eller Chrome på Windows til Apples app Adgangskoder, 1Password eller Proton Pass. Det guider dig gennem eksport og import og viser, hvor browseren og din password manager har forskellige koder, før du importerer.
 
 De tre password managere håndterer import forskelligt:
@@ -10,13 +12,15 @@ De tre password managere håndterer import forskelligt:
 
 Værktøjet er én HTML-fil. Det kræver ingen installation.
 
+Siden findes på dansk og engelsk. Den åbner på dansk, og du skifter sprog øverst til højre. På engelsk hedder importfilerne `To-1Password.csv` og `To-Proton-Pass.csv`.
+
 ## Sådan bruger du det
 
 1. **Eksportér fra browseren** på pc'en, og gem CSV-filen lokalt, ikke i en synkroniseret mappe som OneDrive.
    - **Edge:** Alt+F → Adgangskoder → ⋯ → Eksportér adgangskoder.
    - **Chrome:** ⋮ → Adgangskoder og autofyld → Google Adgangskodeadministrator → Indstillinger → Eksportér adgangskoder → Download fil.
 2. **Eksportér fra din password manager** på pc'en:
-   - **Apple:** Åbn iCloud-adgangskoder, og vælg Eksporter adgangskoder.
+   - **Apple:** Åbn iCloud-adgangskoder, og vælg Eksporter adgangskoder. Kan du ikke vælge det, så markér først de logins, du vil eksportere.
    - **1Password 8:** Klik på ⋯ øverst i sidepanelet → Export → din konto → CSV.
    - **Proton Pass:** Indstillinger → Eksportér → CSV. Vælg ikke ZIP eller PGP.
 3. **Sammenlign:** Åbn et privat vindue med Ctrl+Shift+N, og træk `Flyt-Adgangskoder-til-Password-Manager.html` ind i det. Vælg browser og password manager, og vælg de to filer.
@@ -25,7 +29,7 @@ Værktøjet er én HTML-fil. Det kræver ingen installation.
 6. **Importér:**
    - **Apple:** I iCloud-adgangskoder vælger du Tilføj adgangskode → Importer adgangskoder → browserens nyeste CSV-fil.
    - **1Password:** Klik på Gem importfil til 1Password. Log ind på 1Password.com, vælg import, og upload `Til-1Password.csv` som en fil fra din browser. Brug ikke browserens egen fil, for så får du dubletter.
-   - **Proton Pass:** Klik på Gem importfil til Proton Pass. Åbn Indstillinger → Importér i Proton Pass, vælg din browser som udbyder, og upload `Til-Proton-Pass.csv`.
+   - **Proton Pass:** Klik på Gem importfil til Proton Pass. Åbn Indstillinger → Importér i Proton Pass, vælg din browser som udbyder (vælg Chrome, hvis Edge ikke er på listen), og upload `Til-Proton-Pass.csv`.
 7. **Slet alle CSV-filerne** med Shift+Delete.
 8. **Skift over:** Se næste afsnit.
 

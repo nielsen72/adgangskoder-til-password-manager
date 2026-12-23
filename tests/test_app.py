@@ -1,5 +1,6 @@
 """Test med opdigtede data. Kør: pip install playwright && playwright install chromium && python tests/test_app.py"""
 import csv
+import re
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -160,6 +161,58 @@ with tempfile.TemporaryDirectory() as t, sync_playwright() as p:
     vaelg(fra, apple)
     assert s.locator("details[data-k=ens] li b").all_text_contents() == ["app.to.dk", "to.dk"]
     assert s.locator("details[data-k=nye] li b").all_text_contents() == ["tre.dk"]
+
+    # Engelsk: alle faste tekster er oversat, og sprogskift bevarer filer, valg og fejl
+    assert s.evaluate("""() => {
+        const former = o => typeof o === 'object' ? Object.keys(o).sort().map(k => [k, former(o[k])]) : typeof o;
+        return JSON.stringify(former(TEKST.da)) === JSON.stringify(former(TEKST.en))}""")
+    dansk = re.compile(r"[æøåÆØÅ]|\b(og|ikke|koder|filen|vælg|fra|rettet|adgangskoder|undefined)\b|\{", re.I)
+
+    def tjek_engelsk():
+        tekst = s.locator("main").evaluate("""m => { const k = m.cloneNode(true);
+            k.querySelectorAll('.sprog, li .t, .drop span').forEach(x => x.remove()); return k.textContent }""")
+        tekst = tekst.replace("browser-rettet.csv", "")
+        assert not dansk.search(tekst), dansk.search(tekst)
+
+    s.check("#til input[value=Apple]")
+    vaelg(*gamle)
+    s.locator("#ret li button", has_text="Rettet").first.click()
+    s.click("[data-sprog=en]")
+    assert s.get_attribute("html", "lang") == "en" and s.title() == "Move passwords to a password manager"
+    assert s.inner_text("#status") == "Do not import yet"
+    assert s.inner_text("#detalje") == "3 logins still to be fixed or skipped. 1 fixed."
+    assert s.inner_text("[data-k=browser] span") == "browser.csv: 9 logins"
+    assert s.locator("#ret li button").first.get_attribute("aria-pressed") == "true"
+    for kilde in ("Edge", "Chrome"):
+        s.check(f"#kilde input[value={kilde}]")
+        for pm, navn, importfil in (("Apple", "apple", None), ("1Password", "1password", "To-1Password.csv"), ("Proton Pass", "proton-pass", "To-Proton-Pass.csv")):
+            s.check(f"#til input[value='{pm}']")
+            vaelg(gamle[0], eks / f"1-skal-rettes/{navn}.csv")
+            assert tilstand() == "vent"
+            tjek_engelsk()
+            tryk("Fixed")
+            assert tilstand() == "igen"
+            tjek_engelsk()
+            vaelg(*gamle[:1], eks / f"1-skal-rettes/{navn}.csv")
+            assert s.get_by_text("Still not fixed").count() == 4
+            tryk("Skip")
+            assert tilstand() == "klar"
+            tjek_engelsk()
+            s.click("#ryd")
+            vaelg(nye[0], eks / f"2-klar-til-import/{navn}-rettet.csv")
+            assert s.inner_text("#status") == "Ready to import" and "4 new logins" in s.inner_text("#detalje")
+            tjek_engelsk()
+            if importfil:
+                assert importfil in s.inner_text("#importtrin")
+                with s.expect_download() as d:
+                    s.click("#hent")
+                assert d.value.suggested_filename == importfil
+
+    felt.nth(1).set_input_files(gamle[1])  # fejlen skifter også sprog
+    s.locator("#fejl", has_text="but you chose Proton Pass").wait_for()
+    s.click("[data-sprog=da]")
+    assert "men du har valgt Proton Pass" in s.inner_text("#fejl")
+    assert s.inner_text("h1") == "Flyt adgangskoder til password manager" and s.get_attribute("html", "lang") == "da"
 
     assert s.evaluate("fetch('https://example.com').then(()=>false,()=>true)")
     assert not fejl, fejl
