@@ -10,7 +10,7 @@ Værktøjet er én HTML-fil. Det kræver ingen installation.
    - **Edge:** Alt+F → Adgangskoder → ⋯ → Eksportér adgangskoder.
    - **Chrome:** ⋮ → Adgangskoder og autofyld → Google Adgangskodeadministrator → Indstillinger → Eksportér adgangskoder → Download fil.
 2. **Eksportér fra Apple:** Åbn iCloud-adgangskoder på pc'en, og vælg Eksporter adgangskoder.
-3. **Sammenlign:** Åbn `Flyt-Adgangskoder-til-Apple.html`, vælg Edge eller Chrome, og vælg de to filer.
+3. **Sammenlign:** Åbn et privat vindue med Ctrl+Shift+N, og træk `Flyt-Adgangskoder-til-Apple.html` ind i det. Vælg Edge eller Chrome, og vælg de to filer.
 4. **Ret forskellene:** Gå listen "Det skal du rette før import" igennem.
 5. **Sammenlign igen:** Slet de gamle CSV-filer, eksportér nye fra både browseren og Apple, og gentag trin 3. Fortsæt, til feltet øverst er grønt.
 6. **Importér:** I iCloud-adgangskoder vælger du Tilføj adgangskode → Importer adgangskoder → browserens nyeste CSV-fil.
@@ -69,7 +69,9 @@ Grønt er ikke en garanti for, at Apple tager imod hvert login. Se også Apples 
 - CSV-filer indeholder koder i klar tekst. Del dem aldrig, og læg dem aldrig i dette repository. `.gitignore` udelukker alle CSV-filer undtagen de fire eksempelfiler.
 - Filerne læses kun i browseren på din egen computer. Sidens Content Security Policy blokerer netværkskald.
 - Koderne vises aldrig på skærmen, og intet gemmes, når siden lukkes.
-- Browserudvidelser kan i nogle tilfælde læse åbne sider. Slå dem fra, du ikke stoler på.
+- Browserudvidelser har som standard ikke adgang til filer, der åbnes fra din egen pc. Har en udvidelse fået den adgang, kan den i princippet læse de valgte CSV-filer, og sidens spærring stopper den ikke. Brug derfor et privat vindue, hvor udvidelser normalt er slået fra.
+- Du kan tjekke dine udvidelser på `edge://extensions` eller `chrome://extensions`. Under Detaljer skal adgang til fil-webadresser og tilladelse i InPrivate/inkognito være slået fra.
+- Alle programmer på pc'en kan læse CSV-filerne. Lav dem først, når du er klar, og slet dem lige efter importen.
 
 ## Begrænsninger
 
